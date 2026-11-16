@@ -1,5 +1,5 @@
 #CC=gcc -O3
-CC=gcc -g
+CC=gcc -g -I../../src/common
 
 all: mtp fstool asr33tape dsk1301
 
