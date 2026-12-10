@@ -64,11 +64,16 @@ permsyms.def.c
 /src/pdp1_periph/pdp1_periphES
 /src/usb_paper_tape/pdp1_usb_monitor
 
+# c1 builds in its own directory (its generated parser and lexer are ignored above)
+/Tools/C1/c1
+
 # the same, in bin/ (the links build-all.sh makes plus the copies the tools' install rules leave)
 /bin/ad1
 /bin/asr33tape
+/bin/c1
 /bin/disassemble
 /bin/docviewer
+/bin/dsk1301
 /bin/drumlist
 /bin/drumupdater
 /bin/fastload

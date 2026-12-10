@@ -9,11 +9,12 @@
 # describe; they are the single source of truth and must agree with %%files:
 #
 #   /usr/share/pidp1-mods    read-only program data, a mirror of the checkout:
-#                            Microtapes, Drums, Am1Includes, MacroIncludes,
+#                            Microtapes, Drums, Disk, Am1Includes, MacroIncludes,
 #                            Docs, FunStuff, the web assets, and bin/ with the
 #                            helper scripts.
 #   /var/lib/pidp1-mods      what the running machine reads and writes: the
-#                            Type 23 drum image, coremem, punch.out, and the
+#                            Type 23 drum image, the IBM 1301 module images,
+#                            coremem, punch.out, and the
 #                            shipped tape library and boot configurations in
 #                            tapes/ and bootcfg/ -- package content living
 #                            where the machine looks for it (pidp1_paths.h
@@ -39,8 +40,8 @@
 # The group pidp1, created by the sysusers fragment (Source1), is the
 # cabinet's operator group and owns the writable parts: the state directory
 # (Source2's tmpfiles fragment keeps them alive), /etc/pidp1-mods (pdp1central
-# saves pidp1.config), and the Microtapes/ and Drums/ data subdirectories the
-# IOTs and drum tools write images into. The same group gets the panel's GPIO
+# saves pidp1.config), and the Microtapes/, Drums/ and Disk/ data subdirectories
+# the IOTs and drum tools write images into. The same group gets the panel's GPIO
 # nodes from the shipped udev rule and the machine's console from the shipped
 # sudoers fragment (/etc/sudoers.d/pidp1-mods: sudo -u pidp1). The service
 # account is pidp1 too - user and group share the name, and nothing named
@@ -68,11 +69,11 @@
 # one vendored blob: web_pdp1/vendor, gorilla/websocket, so %%build needs no
 # network. rpmlint's exceptions, each with its reason, are in rpmlint.toml.
 
-%global srcdate 20261125
+%global srcdate 20261210
 
 Name:           pidp1-mods
 Version:        1.0
-Release:        6.%{srcdate}%{?dist}
+Release:        7.%{srcdate}%{?dist}
 Summary:        PDP-1 simulator, PiDP-1 panel drivers, assembler and tools
 License:        MIT AND BSD-2-Clause
 URL:            https://github.com/ausil/pidp1-mods
@@ -142,6 +143,9 @@ main package is installed too.
 # missing; the BuildRequires above mean that does not happen here.
 export GOCACHE=%{_builddir}/gocache
 export GOPATH=%{_builddir}/go
+# c1 hands am1's include tree this way rather than trusting its compiled-in
+# default, so a build that moves _datadir still assembles.
+export AM1INCLUDE=%{_datadir}/pidp1-mods/Am1Includes
 bash install/build-all.sh
 
 %install
@@ -156,7 +160,7 @@ libexec=%{buildroot}%{_libexecdir}/pidp1-mods
 # find their pieces under DATADIR the same way they find them in the tree.
 # ---------------------------------------------------------------------------
 mkdir -p $datadir
-cp -a Am1Includes MacroIncludes Docs Drums Microtapes Diagnostics \
+cp -a Am1Includes MacroIncludes Docs Drums Microtapes Disk Diagnostics \
       FunStuff web_pdp1 $datadir/
 rm -f $datadir/web_pdp1/pdpsrv                 # built binary belongs in libexec
 cp -a pdp23drum.example pidp1.config.example $datadir/
@@ -197,7 +201,7 @@ cp packaging/README.md ./PACKAGING.md
 # install puts in /usr/local/bin; the ones the scripts start go in libexec.
 # ---------------------------------------------------------------------------
 mkdir -p %{buildroot}%{_bindir} $libexec
-for t in ad1 am1 asr33tape disassemble docviewer drumlist drumupdater fastload \
+for t in ad1 am1 asr33tape c1 disassemble docviewer dsk1301 drumlist drumupdater fastload \
          fstool mactoam1 mkmicrotape mtp ovlload pdp1audio scanpf t30dpy tapevis; do
     install -m 755 bin/$t %{buildroot}%{_bindir}/
 done
@@ -389,9 +393,11 @@ udevadm control --reload-rules 2>/dev/null || :
 %{_mandir}/man1/pidp1-test.1*
 %{_bindir}/am1
 %{_bindir}/asr33tape
+%{_bindir}/c1
 %{_bindir}/decode_fiodec
 %{_bindir}/disassemble
 %{_bindir}/docviewer
+%{_bindir}/dsk1301
 %{_bindir}/drumlist
 %{_bindir}/drumupdater
 %{_bindir}/encode_fiodec
@@ -433,6 +439,9 @@ udevadm control --reload-rules 2>/dev/null || :
 %attr(0664, root, pidp1) %{_datadir}/pidp1-mods/Microtapes/*
 %dir %attr(2775, root, pidp1) %{_datadir}/pidp1-mods/Drums
 %attr(0664, root, pidp1) %{_datadir}/pidp1-mods/Drums/*
+# the IBM 1301 image library pdp1central's Disks tab lists, and saves into
+%dir %attr(2775, root, pidp1) %{_datadir}/pidp1-mods/Disk
+%attr(0664, root, pidp1) %{_datadir}/pidp1-mods/Disk/*
 %{_sysusersdir}/pidp1-mods.conf
 %{_tmpfilesdir}/pidp1-mods.conf
 %{_udevrulesdir}/zz-pidp1-mods.rules
@@ -512,6 +521,17 @@ udevadm control --reload-rules 2>/dev/null || :
 %config(noreplace) %{_sysconfdir}/pidp1-mods/t30dpy.config
 
 %changelog
+* Thu Dec 10 2026 Dennis Gilmore <dennis@ausil.us> - 1.0-7.20261210
+- The IBM 1301 disk ships. The Disk/ image library installs under the
+  data directory, group pidp1 and setgid like Drums/ and Microtapes/,
+  since Save module writes images into it; the module images the
+  emulator itself writes default to /var/lib/pidp1-mods/ibm1301m%d,
+  with the drum image and the tapes, in IOT_10.c, the schema and the
+  example config alike.
+- dsk1301 and c1 are packaged as user commands in /usr/bin, matching the
+  checkout install's /usr/local/bin set. c1 gets am1's include tree from
+  the build rather than its compiled-in default, so a build that moves
+  _datadir still assembles.
 * Thu Nov 26 2026 Dennis Gilmore <dennis@ausil.us> - 1.0-6.20261125
 - pdp1central starts: its settings schema, pidp1config.schema, is
   installed under the data directory, where it looks for it.
