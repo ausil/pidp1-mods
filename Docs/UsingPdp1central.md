@@ -380,10 +380,10 @@ Pick first, then load.
 
 ### The Disks tab
 
-Lists IBM 1301 disk images in /opt/pidp1-mods/Disk, then what its index.txt lists, see Libraries
+Lists IBM 1301 disk images in /usr/share/pidp1-mods/Disk, then what its index.txt lists, see Libraries
 below, and the the disk's existing modules, see UsingIBM1301Disk.md.
 The modules are the ones pidp1.config sets for the disk IOT:, 2 ibm1301modules by default,
-each the file ibm1301file names with %d for the module number, /opt/pidp1-mods/ibm1301m0,
+each the file ibm1301file names with %d for the module number, /var/lib/pidp1-mods/ibm1301m0,
 ibm1301m1, etc. by default.
 Each module's row shows its file and when it last changed, or "not made yet".
 Pick, Save module and Dump module act on the module chosen.
@@ -393,7 +393,7 @@ Pick and Save module only copy files, Dump runs bin/dsk1301.
   1. The image is checked first.
      A file that is not the size of an IBM 1301 image or does not
      begin like one is refused,since the disk IOT would also refuse it.
-  2. If the module's file exists, it is copied to its .bak, /opt/pidp1-mods/ibm1301m0.bak for
+  2. If the module's file exists, it is copied to its .bak, /var/lib/pidp1-mods/ibm1301m0.bak for
      module 0, replacing any prior one and the tab asks whether to save the module to the
      library first.
      Save as... opens Save module's dialog first and picks once the module is saved.

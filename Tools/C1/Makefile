@@ -10,8 +10,9 @@
 # c1 finds its headers, library, run-time sources and the Usr tree's
 # packages (curses) under SRCDIR.
 # It runs am1 from the PATH and takes am1's includes from the installed
-# /opt/pidp1-mods/Am1Includes.
-# AM1 and AM1INCLUDE override those two.
+# Am1 include tree (src/common/pidp1_paths.h's PIDP1_AM1INCDIR, /usr/share
+# on a normal install). AM1 and AM1INCLUDE override those two; setting
+# AM1INCLUDE is how a package points c1 somewhere else.
 # These places are built into c1, so build again after moving this
 # directory.
 #
@@ -22,15 +23,19 @@ SRCDIR ?= .
 DEVELOPER ?= 0
 VPATH = $(SRCDIR)
 AM1 ?= am1
-AM1INCLUDE ?= /opt/pidp1-mods/Am1Includes
+# empty means use main.c's compiled-in default, PIDP1_AM1INCDIR
+AM1INCLUDE ?=
 
 CC = gcc
-CFLAGS = -std=gnu11 -O1 -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-format-truncation -I. -I$(SRCDIR)
+CFLAGS = -std=gnu11 -O1 -g -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-format-truncation -I. -I$(SRCDIR) -I$(SRCDIR)/../../src/common
 DEFS = -DC1_INCLUDE_DIR=\"$(abspath $(SRCDIR))/Include\" \
        -DC1_RUNTIME_DIR=\"$(abspath $(SRCDIR))/Runtime\" \
        -DC1_LIBRARY_DIR=\"$(abspath $(SRCDIR))/Lib\" \
        -DC1_USR_DIR=\"$(abspath $(SRCDIR))/Usr\" \
-       -DC1_AM1=\"$(AM1)\" -DC1_AM1_INCLUDE=\"$(AM1INCLUDE)\"
+       -DC1_AM1=\"$(AM1)\"
+ifneq ($(AM1INCLUDE),)
+DEFS += -DC1_AM1_INCLUDE=\"$(AM1INCLUDE)\"
+endif
 ifeq ($(DEVELOPER),1)
 DEFS += -DC1_DEVELOPER
 endif
@@ -48,7 +53,10 @@ c1: $(OBJS)
 
 install: c1
 	cp c1 ../../bin
+# RPM builds keep the symbols for find-debuginfo(): strip is a checkout-time thing.
+ifndef RPM_BUILD_ROOT
 	strip ../../bin/c1
+endif
 
 y.tab.c y.tab.h: grammar.y
 	$(YACC) -Wall -Wno-yacc -d -o y.tab.c $<

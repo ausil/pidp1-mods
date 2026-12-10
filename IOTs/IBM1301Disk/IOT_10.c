@@ -38,6 +38,7 @@
 #include "iotHandler.h"
 #include "configuration.h"
 #include "ibm1301image.h"
+#include "pidp1_paths.h"
 
 //#define DOLOGGING
 #include "iotLogger.h"
@@ -54,9 +55,10 @@
 #define DEV_CHANNEL 046
 #define DEV_COUNTER 036
 
-// The defaults for the configuration settings.
+// The defaults for the configuration settings. The module images are what the machine
+// writes, so they live in the state tree with the drum image and the tapes.
 #define DEF_MODULES 2
-#define DEF_FILE "/opt/pidp1-mods/ibm1301m%d"
+#define DEF_FILE PIDP1_STATEDIR "/ibm1301m%d"
 #define DEF_SBS 6
 #define DEF_CKS 10
 

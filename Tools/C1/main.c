@@ -99,7 +99,8 @@
 // C1_AM1 and the root of its includes C1_AM1_INCLUDE, all set by the
 // Makefile.
 // It takes the first four from the source directory, runs am1 from the
-// PATH and takes am1's includes from /opt/pidp1-mods/Am1Includes by default.
+// PATH and takes am1's includes from the installed Am1 include tree, PIDP1_AM1INCDIR,
+// by default (Tools/C1/Makefile's AM1INCLUDE overrides the compiled-in default).
 // The environment variables C1_INCLUDE, C1_LIB, C1_RUNTIME, C1_USR, C1_AM1
 // and C1_AM1INCLUDE override them.
 //
@@ -140,6 +141,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include "pidp1_paths.h"
+
 #include "check.h"
 #include "dataflow.h"
 #include "diag.h"
@@ -169,7 +172,7 @@
 #define C1_AM1 "am1"
 #endif
 #ifndef C1_AM1_INCLUDE
-#define C1_AM1_INCLUDE "/opt/pidp1-mods/Am1Includes"
+#define C1_AM1_INCLUDE PIDP1_AM1INCDIR
 #endif
 
 #define CPP_PROGRAM "gcc"

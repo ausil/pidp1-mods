@@ -32,7 +32,7 @@
      DC_MOUNT       the tape only.
                     arg: a tape image's name, mounted on the drive by mmt
                     (a name not starting with / is under
-                    /opt/pidp1-mods/Microtapes; a missing image is made a
+                    /usr/share/pidp1-mods/Microtapes; a missing image is made a
                     blank tape); returns 0, or 1 when mounted write-locked.
                     arg 0 unmounts the drive
      DC_FORMAT      with #pragma device(fs), make the drum's tracks or the

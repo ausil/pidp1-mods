@@ -70,7 +70,7 @@ muldiv=on
 # This is the 16 channel break system.
 sbs16=off
 
-# By default, the Type 23 drum image file is /opt/pidp1-mods/pdp23drum but it can be overridden by
+# By default, the Type 23 drum image file is /var/lib/pidp1-mods/pdp23drum but it can be overridden by
 # the drumfile entry.
 # This can be changed on the fly, a reload will pick up the new value.
 # If an alternate file is given, it is copied to pdp23drum then pdp23drum is copied back
@@ -283,7 +283,7 @@ fasttyo=false
 #ibm1301modules=2
 # Each module's image file, %d for the module number.
 # A missing file is created, formatted, at the first disk IOT; dsk1301 make creates one beforehand.
-#ibm1301file=/opt/pidp1-mods/ibm1301m%d
+#ibm1301file=/var/lib/pidp1-mods/ibm1301m%d
 # The format key-lock switches, when on allows a program to rewrite a cylinder's format with DWRF.
 #ibm1301format=off
 # The sequence break channel for end, unusual end, and attention, 0 to 15.

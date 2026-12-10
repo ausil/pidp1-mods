@@ -292,7 +292,7 @@ These settings are in `pidp1.config`, read at start and again at a reload.
 | Setting | What it does | Default | At a reload |
 |---|---|---|---|
 | ibm1301modules | Modules installed, 1-10 | 2 | when no command is busy |
-| ibm1301file | Each module's image file, `%d` for its number | `/opt/pidp1-mods/ibm1301m%d` | when no command is busy |
+| ibm1301file | Each module's image file, `%d` for its number | `/var/lib/pidp1-mods/ibm1301m%d` | when no command is busy |
 | ibm1301format | The format key-lock switches at WRITE, allowing DWRF | off | at once |
 | ibm1301sbs | The sequence break channel, 0-15 | 6 | at once |
 | ibm1301cks | The `cks` bit of end, unusual end or attention, 0-17 | 10 | at once |

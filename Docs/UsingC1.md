@@ -45,7 +45,7 @@ Features supported include:
 
 To build and run **c1**, gcc, flex, bison, make, and **am1**.
 c1 runs **am1** from the search path.
-**am1** finds its includes as usual in `/opt/pidp1-mods/Am1Includes`.
+**am1** finds its includes as usual in `/usr/share/pidp1-mods/Am1Includes`.
 
 The compiled programs use 2 PDP-1D instructions, lai and lia, which the distributed
 configuration enables by default.
@@ -787,7 +787,7 @@ A raw range needs both tracks, so `drum:F` alone is `EINVAL`.
   so positions are `long` or `off_t`.
 - `devctl(fd, DC_SEEKBLOCK, n)` seeks to block n.
 - `devctl(fd, DC_MOUNT, "name")` mounts a tape image on the drive.
-  A name without a leading `/` is under `/opt/pidp1-mods/Microtapes`.
+  A name without a leading `/` is under `/usr/share/pidp1-mods/Microtapes`.
   A missing image is created as a blank tape.
   Null or 0 unmounts whatever is mounted.
 - A read past the end gives 0, a write `ENOSPC`.
